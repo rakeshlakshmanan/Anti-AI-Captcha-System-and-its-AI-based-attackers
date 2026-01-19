@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Identity</title>
+    <link rel="stylesheet" href="../static/style.css">
+    <style>
+        .login-card {
+            max-width: 950px !important;
+            width: 95% !important;
+            padding: 50px 60px !important;
+        }
+
+        /* Make instruction image wider and bigger */
+        .captcha-instruction-img {
+            border-radius: 12px;
+            width: 100% !important;
+            max-width: 750px !important;
+            height: auto;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.4);
+            margin: 10px 0;
+        }
+
+        /* Make video wider and bigger */
+        .captcha-video {
+            width: 100% !important;
+            max-width: 600px !important;
+            border-radius: 12px;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Better spacing for larger form */
+        .form-section {
+            margin: 30px 0;
+        }
+
+        /* Loading overlay */
+        .media-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1000px) {
+            .login-card {
+                max-width: 90% !important;
+                padding: 40px 35px !important;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .login-card {
+                max-width: 95% !important;
+                padding: 30px 25px !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .login-card {
+                padding: 20px 15px !important;
+            }
+
+            .captcha-instruction-img {
+                max-width: 100% !important;
+            }
+
+            .captcha-video {
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="neural-background">
+        <div class="neural-node"></div>
+        <div class="neural-node"></div>
+        <div class="neural-node"></div>
+        <div class="neural-node"></div>
+        <div class="neural-node"></div>
+    </div>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="ai-glow"></div>
+            <div class="login-header">
+                <div class="ai-logo">
+                    <div class="logo-core">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="logo-rings">
+                        <div class="ring ring-1"></div>
+                        <div class="ring ring-2"></div>
+                        <div class="ring ring-3"></div>
+                    </div>
+                </div>
+                <h1>Human Verification</h1>
+                <p>Complete the security challenge</p>
+            </div>
+
+            <form class="login-form" id="captchaForm">
+                <div class="form-section" style="display:flex; justify-content:center; position:relative;">
+                    <div class="media-loading" id="img-loading">Loading challenge...</div>
+                    <img id="captcha-img"
+                         src=""
+                         alt="Captcha"
+                         class="captcha-instruction-img"
+                         style="display:none;">
+                </div>
+                <div class="form-section" style="display:flex; justify-content:center; position:relative;">
+                    <div class="media-loading" id="video-loading">Loading video...</div>
+                    <video id="captcha-video" class="captcha-video" controls style="display:none;">
+                        <source id="video-source" src="" type="video/mp4">
+                        Your browser does not support HTML5 video.
+                    </video>
+                </div>
+                <div class="form-section" style="display:flex; justify-content:center;">
+                    <button type="button" id="replay-btn" style="padding:10px 24px; background:#4CAF50; color:white; border:none; border-radius:6px; cursor:pointer; font-size:15px; transition: all 0.3s;">
+                         Replay Video
+                    </button>
+                </div>
+                <div class="smart-field" data-field="captcha" style="margin-top: 30px;">
+                    <div class="field-background"></div>
+                    <input type="text" id="captcha" name="captcha" required autocomplete="off">
+                    <label for="captcha">Enter your answer</label>
+                    <div class="ai-indicator">
+                        <div class="ai-pulse"></div>
+                    </div>
+                    <div class="field-completion"></div>
+                    <span class="error-message" id="captchaError"></span>
+                </div>
+                <button type="submit" class="neural-button" id="submit-btn" style="margin-top: 25px;">
+                    <div class="button-bg"></div>
+                    <span class="button-text">Verify Access</span>
+                    <div class="button-loader">
+                        <div class="neural-spinner">
+                            <div class="spinner-segment"></div>
+                            <div class="spinner-segment"></div>
+                            <div class="spinner-segment"></div>
+                        </div>
+                    </div>
+                    <div class="button-glow"></div>
+                </button>
+            </form>
+
+            <div id="result-message" style="margin-top:20px; padding:15px; border-radius:8px; display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        function generateUltraEnhancedBotFingerprint() {
+            console.log("Debug message");
+            const fingerprint = {
+                webdriver: navigator.webdriver || false,
+
+                selenium: {
+                    hasWebdriver: !!window.navigator.webdriver,
+                    hasSelenium: typeof window._Selenium_IDE_Recorder !== 'undefined',
+                    hasCallSelenium: typeof window.callSelenium !== 'undefined',
+                    hasSeleniumEval: typeof window._selenium !== 'undefined',
+                    domAutomation: typeof window.domAutomation !== 'undefined',
+                    domAutomationController: typeof window.domAutomationController !== 'undefined',
+
+                    documentHasChromeDriver: (() => {
+                        try {
+                            for (let prop in document) {
+                                if (prop.match(/\$[cw]dc_/)) return true;
+                            }
+                            for (let prop in window) {
+                                if (prop.match(/\$[cw]dc_/)) return true;
+                            }
+
+                            const documentKeys = Object.getOwnPropertyNames(document);
+                            for (let prop of documentKeys) {
+                                if (prop.match(/\$[cw]dc_/)) return true;
+                            }
+
+                            const windowKeys = Object.getOwnPropertyNames(window);
+                            for (let prop of windowKeys) {
+                                if (prop.match(/\$[cw]dc_/)) return true;
+                            }
+
+                            const documentSymbols = Object.getOwnPropertySymbols(document);
+                            if (documentSymbols.length > 0) {
+                                for (let sym of documentSymbols) {
+                                    const desc = sym.toString();
+                                    if (desc.includes('cdc') || desc.includes('wdc')) return true;
+                                }
+                            }
+
+                            return false;
+                        } catch (e) {
+                            return false;
+                        }
+                    })(),
+
+                    seleniumDocumentProperties: (() => {
+                        try {
+                            if (document.$chrome_asyncScriptInfo) return true;
+                            if (document.__webdriver_script_fn) return true;
+                            if (document.__driver_evaluate) return true;
+                            if (document.__webdriver_evaluate) return true;
+                            if (document.__selenium_evaluate) return true;
+                            if (document.__fxdriver_evaluate) return true;
+                            if (document.__driver_unwrapped) return true;
+                            if (document.__webdriver_unwrapped) return true;
+                            if (document.__selenium_unwrapped) return true;
+                            if (document.__fxdriver_unwrapped) return true;
+                            return false;
+                        } catch (e) {
+                            return false;
+                        }
+                    })(),
+
+                    webdriverOverridden: (() => {
+                        try {
+                            const descriptor = Object.getOwnPropertyDescriptor(Navigator.prototype, 'webdriver');
+                            if (!descriptor) return true;
+
+                            const getterString = descriptor.get ? descriptor.get.toString() : '';
+                            if (getterString.length > 50 || getterString.includes('return')) {
+                                return true;
+                            }
+
+                            if (navigator.hasOwnProperty('webdriver')) {
+                                return true;
+                            }
+
+                            return false;
+                        } catch (e) {
+                            return false;
+                        }
+                    })(),
+
+                    hasChromeDriver: typeof window.$chrome !== 'undefined' ||
+                                    typeof window.chrome?.csi !== 'undefined',
+
+                    hasChromeRuntime: typeof window.chrome?.runtime !== 'undefined' &&
+                                     window.chrome.runtime.id === undefined
+                },
+
+                automation: {
+                    hasPuppeteer: (() => {
+                        try {
+                            return navigator.webdriver ||
+                                   window.navigator.hasOwnProperty('webdriver') ||
+                                   window.callPhantom !== undefined ||
+                                   window._phantom !== undefined ||
+                                   window.Buffer !== undefined ||
+                                   window.emit !== undefined ||
+                                   window.spawn !== undefined;
+                        } catch (e) {
+                            return false;
+                        }
+                    })(),
+
+                    permissions: (() => {
+                        try {
+                            if (navigator.permissions && navigator.permissions.query) {
+                                const queryString = navigator.permissions.query.toString();
+                                return queryString.includes('native code') || queryString.length < 100;
+                            }
+                            return true;
+                        } catch (e) {
+                            return false;
+                        }
+                    })(),
+
+                    plugins: navigator.plugins.length === 0,
+                    languages: navigator.languages.length === 0 || navigator.languages[0] === '',
+
+                    automationProperties: (() => {
+                        const suspiciousProps = [
+                            'webdriver', '_Selenium_IDE_Recorder', 'callSelenium', '_selenium',
+                            'callPhantom', '_phantom', '__webdriver_script_fn', '__driver_evaluate',
+                            '__webdriver_evaluate', '__selenium_evaluate', '__fxdriver_evaluate',
+                            '__driver_unwrapped', '__webdriver_unwrapped', '__selenium_unwrapped',
+                            '__fxdriver_unwrapped', '__webdriver_script_func',
+                            'domAutomation', 'domAutomationController', '$chrome_asyncScriptInfo',
+                            '__webdriver_script_func', '__webdriverFunc'
+                        ];
+
+                        let foundCount = 0;
+                        for (let prop of suspiciousProps) {
+                            if (window.hasOwnProperty(prop) || document.hasOwnProperty(prop)) {
+                                foundCount++;
+                            }
+                        }
+                        return foundCount;
+                    })()
+                },
+
+                browser: {
+                    userAgent: navigator.userAgent,
+                    platform: navigator.platform,
+                    vendor: navigator.vendor,
+                    language: navigator.language,
+                    languages: Array.from(navigator.languages || []),
+                    hardwareConcurrency: navigator.hardwareConcurrency,
+                    deviceMemory: navigator.deviceMemory,
+                    maxTouchPoints: navigator.maxTouchPoints,
+
+                    vendorSub: navigator.vendorSub,
+                    productSub: navigator.productSub,
+                    oscpu: navigator.oscpu,
+
+                    screen: {
+                        width: screen.width,
+                        height: screen.height,
+                        availWidth: screen.availWidth,
+                        availHeight: screen.availHeight,
+                        colorDepth: screen.colorDepth,
+                        pixelDepth: screen.pixelDepth,
+                        orientation: screen.orientation ? screen.orientation.type : null
+                    },
+
+                    window: {
+                        innerWidth: window.innerWidth,
+                        innerHeight: window.innerHeight,
+                        outerWidth: window.outerWidth,
+                        outerHeight: window.outerHeight,
+                        screenX: window.screenX,
+                        screenY: window.screenY,
+                        pageXOffset: window.pageXOffset,
+                        pageYOffset: window.pageYOffset
+                    },
+
+                    isHeadless: (() => {
+                        if (/HeadlessChrome/.test(window.navigator.userAgent)) return true;
+                        if (window.callPhantom || window._phantom) return true;
+                        if (window.outerWidth === 0 || window.outerHeight === 0) return true;
+                        if (window.outerWidth === window.innerWidth &&
+                            window.outerHeight === window.innerHeight) return true;
+                        return false;
+                    })(),
+
+                    chromeObject: typeof window.chrome === 'object' && window.chrome !== null,
+
+                    chromeRuntime: (() => {
+                        try {
+                            return window.chrome && window.chrome.runtime &&
+                                   typeof window.chrome.runtime.id === 'undefined';
+                        } catch (e) {
+                            return false;
+                        }
+                    })(),
+
+                    chromeMissingApp: (() => {
+                        if (!window.chrome) return false;
+                        const missingApp = window.chrome && typeof window.chrome.app === 'undefined';
+                        const missingLoadTimes = window.chrome && typeof window.chrome.loadTimes === 'undefined';
+                        return missingApp || missingLoadTimes;
+                    })(),
+
+                    chromeRuntimeConnect: (() => {
+                        try {
+                            if (!window.chrome || !window.chrome.runtime) return false;
+                            return typeof window.chrome.runtime.connect === 'undefined';
+                        } catch (e) {
+                            return false;
+                        }
+                    })(),
+
+                    notificationPermission: (() => {
+                        try {
+                            return Notification.permission;
+                        } catch (e) {
+                            return 'error';
+                        }
+                    })()
+                },
+
+                plugins: {
+                    count: navigator.plugins.length,
+                    list: Array.from(navigator.plugins).map(p => ({
+                        name: p.name,
+                        description: p.description,
+                        filename: p.filename
+                    })),
+                    mimeTypesCount: navigator.mimeTypes.length,
+
+                    pluginArray: (() => {
+                        try {
+                            const plugins = navigator.plugins;
+                            if (plugins.length === 0) return 'empty';
+
+                            const proto = Object.getPrototypeOf(plugins);
+                            if (!proto) return 'no_proto';
+
+                            const protoName = proto.constructor.name;
+                            if (protoName !== 'PluginArray') return 'fake_proto';
+
+                            return 'real';
+                        } catch (e) {
+                            return 'error';
+                        }
+                    })()
+                },
+
+                timing: {
+                    performance: (() => {
+                        if (window.performance && window.performance.timing) {
+                            const timing = window.performance.timing;
+                            return {
+                                navigationStart: timing.navigationStart,
+                                loadEventEnd: timing.loadEventEnd,
+                                domContentLoadedEventEnd: timing.domContentLoadedEventEnd,
+                                pageLoadTime: timing.loadEventEnd - timing.navigationStart,
+                                connectTime: timing.connectEnd - timing.connectStart,
+                                domainLookupTime: timing.domainLookupEnd - timing.domainLookupStart,
+                                responseTime: timing.responseEnd - timing.responseStart
+                            };
+                        }
+                        return null;
+                    })(),
+
+                    nativeFunctionTiming: (() => {
+                        try {
+                            const start = performance.now();
+                            for (let i = 0; i < 1000; i++) {
+                                document.createElement('div');
+                            }
+                            const end = performance.now();
+                            return end - start;
+                        } catch (e) {
+                            return -1;
+                        }
+                    })(),
+
+                    dateNowPrecision: (() => {
+                        try {
+                            const samples = [];
+                            for (let i = 0; i < 10; i++) {
+                                const t1 = Date.now();
+                                const t2 = Date.now();
+                                samples.push(t2 - t1);
+                            }
+                            return samples;
+                        } catch (e) {
+                            return [];
+                        }
+                    })(),
+
+                    performanceNowPrecision: (() => {
+                        try {
+                            const samples = [];
+                            for (let i = 0; i < 10; i++) {
+                                const t1 = performance.now();
+                                const t2 = performance.now();
+                                samples.push(t2 - t1);
+                            }
+                            return samples;
+                        } catch (e) {
+                            return [];
+                        }
+                    })()
+                },
+
+                canvas: (() => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = 200;
+                        canvas.height = 50;
+
+                        ctx.textBaseline = 'top';
+                        ctx.font = '14px Arial';
+                        ctx.fillStyle = '#f60';
+                        ctx.fillRect(125, 1, 62, 20);
+                        ctx.fillStyle = '#069';
+                        ctx.fillText('BotDetect🤖', 2, 15);
+                        ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
+                        ctx.fillText('BotDetect🤖', 4, 17);
+
+                        const dataURL = canvas.toDataURL();
+
+                        return {
+                            hash: hashString(dataURL),
+                            dataURL: dataURL.substring(0, 100),
+                            length: dataURL.length
+                        };
+                    } catch (e) {
+                        return { error: true, message: e.message };
+                    }
+                })(),
+
+                webgl: (() => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+
+                        if (!gl) return { supported: false };
+
+                        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+
+                        return {
+                            supported: true,
+                            vendor: gl.getParameter(gl.VENDOR),
+                            renderer: gl.getParameter(gl.RENDERER),
+                            unmaskedVendor: debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : null,
+                            unmaskedRenderer: debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : null,
+                            version: gl.getParameter(gl.VERSION),
+                            shadingLanguageVersion: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+
+                            isSwiftShader: (() => {
+                                const renderer = gl.getParameter(gl.RENDERER) || '';
+                                return renderer.toLowerCase().includes('swiftshader');
+                            })()
+                        };
+                    } catch (e) {
+                        return { error: true, message: e.message };
+                    }
+                })(),
+
+                errorStackTrace: (() => {
+                    try {
+                        const err = new Error();
+                        const stack = err.stack || '';
+                        return {
+                            hasSelenium: stack.includes('selenium') || stack.includes('webdriver'),
+                            hasAutomation: stack.includes('automation'),
+                            stackLength: stack.length
+                        };
+                    } catch (e) {
+                        return { error: true };
+                    }
+                })(),
+
+                functionToString: (() => {
+                    try {
+                        const toString = Function.prototype.toString;
+                        const stringified = toString.toString();
+
+                        const isNative = stringified.includes('[native code]');
+
+                        return {
+                            isNative: isNative,
+                            length: stringified.length,
+                            content: stringified.substring(0, 50)
+                        };
+                    } catch (e) {
+                        return { error: true };
+                    }
+                })(),
+
+                interaction: {
+                    hasMouse: window.matchMedia('(pointer: fine)').matches,
+                    hasTouch: 'ontouchstart' in window || navigator.maxTouchPoints > 0,
+                    touchPoints: navigator.maxTouchPoints
+                },
+
+                connection: (() => {
+                    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                    if (conn) {
+                        return {
+                            effectiveType: conn.effectiveType,
+                            downlink: conn.downlink,
+                            rtt: conn.rtt,
+                            saveData: conn.saveData,
+                            type: conn.type
+                        };
+                    }
+                    return null;
+                })(),
+
+                battery: (() => {
+                    return { available: !!navigator.getBattery };
+                })(),
+
+                permissions: (() => {
+                    try {
+                        return {
+                            notification: Notification.permission,
+                            hasPermissionAPI: typeof navigator.permissions !== 'undefined'
+                        };
+                    } catch (e) {
+                        return { error: true };
+                    }
+                })(),
+
+                frameworks: {
+                    hasJasmine: typeof window.jasmine !== 'undefined',
+                    hasMocha: typeof window.mocha !== 'undefined',
+                    hasNightmare: typeof window.__nightmare !== 'undefined',
+                    hasCasperJS: typeof window.__phantomas !== 'undefined'
+                },
+
+                redFlags: {
+                    missingPlugins: navigator.plugins.length === 0,
+                    suspiciousLanguages: navigator.languages.length === 0,
+                    zeroOuterDimensions: window.outerWidth === 0 || window.outerHeight === 0,
+                    perfectInnerOuterMatch: window.innerWidth === window.outerWidth &&
+                                           window.innerHeight === window.outerHeight,
+                    missingChrome: typeof window.chrome === 'undefined' &&
+                                  navigator.userAgent.includes('Chrome'),
+                    webdriverProperty: navigator.webdriver === true,
+                    missingNotifications: typeof Notification === 'undefined',
+
+                    suspiciousUserAgent: (() => {
+                        const ua = navigator.userAgent;
+                        return ua.includes('HeadlessChrome') || ua.includes('PhantomJS') ||
+                               ua.includes('SlimerJS') || !ua.includes('Mozilla');
+                    })(),
+
+                    chromeDriverDetected: (() => {
+                        for (let prop in window) {
+                            if (prop.match(/\$[cw]dc_/)) return true;
+                        }
+                        for (let prop in document) {
+                            if (prop.match(/\$[cw]dc_/)) return true;
+                        }
+
+                        const windowProps = Object.getOwnPropertyNames(window);
+                        for (let prop of windowProps) {
+                            if (prop.match(/\$[cw]dc_/)) return true;
+                        }
+
+                        const documentProps = Object.getOwnPropertyNames(document);
+                        for (let prop of documentProps) {
+                            if (prop.match(/\$[cw]dc_/)) return true;
+                        }
+
+                        return false;
+                    })(),
+
+                    webdriverInProto: (() => {
+                        try {
+                            return 'webdriver' in Navigator.prototype;
+                        } catch (e) {
+                            return false;
+                        }
+                    })(),
+
+                    automationPattern: (() => {
+                        let score = 0;
+
+                        if (navigator.plugins.length === 0 && navigator.userAgent.includes('Chrome')) {
+                            score++;
+                        }
+
+                        if (navigator.languages.length === 0) {
+                            score++;
+                        }
+
+                        if (Notification.permission === 'default' && navigator.plugins.length === 0) {
+                            score++;
+                        }
+
+                        if (window.chrome && !window.chrome.app) {
+                            score++;
+                        }
+
+                        if (window.innerWidth === window.outerWidth) {
+                            score++;
+                        }
+
+                        return score;
+                    })()
+                }
+            };
+
+            fingerprint.botScore = calculateUltraEnhancedBotScore(fingerprint);
+            fingerprint.isLikelyBot = fingerprint.botScore > 40;
+
+            return fingerprint;
+        }
+
+        function hashString(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString(36);
+        }
+
+        function calculateUltraEnhancedBotScore(fp) {
+            let score = 0;
+            let detectionReasons = [];
+
+            if (fp.selenium.hasWebdriver) {
+                score += 30;
+                detectionReasons.push('navigator.webdriver = true');
+            }
+            if (fp.selenium.documentHasChromeDriver) {
+                score += 30;
+                detectionReasons.push('Chrome Driver $cdc_ variable detected');
+            }
+            if (fp.selenium.seleniumDocumentProperties) {
+                score += 30;
+                detectionReasons.push('Selenium document properties detected');
+            }
+            if (fp.redFlags.chromeDriverDetected) {
+                score += 30;
+                detectionReasons.push('Chrome Driver pattern detected');
+            }
+            if (fp.browser.isHeadless) {
+                score += 30;
+                detectionReasons.push('Headless browser detected');
+            }
+            if (fp.redFlags.webdriverProperty) {
+                score += 30;
+                detectionReasons.push('WebDriver property = true');
+            }
+
+            if (fp.selenium.webdriverOverridden) {
+                score += 40;
+                detectionReasons.push('WebDriver property override attempt detected');
+            }
+            if (fp.selenium.hasSelenium) {
+                score += 20;
+                detectionReasons.push('Selenium IDE Recorder detected');
+            }
+            if (fp.selenium.hasCallSelenium) {
+                score += 20;
+                detectionReasons.push('callSelenium function detected');
+            }
+            if (fp.selenium.domAutomation) {
+                score += 20;
+                detectionReasons.push('DOM automation detected');
+            }
+            if (fp.automation.hasPuppeteer) {
+                score += 20;
+                detectionReasons.push('Puppeteer/Phantom indicators detected');
+            }
+            if (fp.automation.automationProperties > 2) {
+                score += 20;
+                detectionReasons.push(`${fp.automation.automationProperties} automation properties detected`);
+            }
+
+            if (fp.browser.chromeMissingApp && fp.browser.chromeObject) {
+                score += 20;
+                detectionReasons.push('chrome.app missing (automation indicator)');
+            }
+            if (fp.browser.chromeRuntimeConnect) {
+                score += 15;
+                detectionReasons.push('chrome.runtime.connect missing');
+            }
+            if (fp.webgl.isSwiftShader) {
+                score += 15;
+                detectionReasons.push('SwiftShader renderer detected (headless)');
+            }
+            if (fp.errorStackTrace.hasSelenium || fp.errorStackTrace.hasAutomation) {
+                score += 15;
+                detectionReasons.push('Automation traces in error stack');
+            }
+
+            let patternScore = fp.redFlags.automationPattern || 0;
+
+            console.log(`🎯 Automation Pattern Score: ${patternScore}/6`);
+
+            if (patternScore >= 4) {
+                score += 40;
+                detectionReasons.push(`${patternScore}/6 automation patterns detected (CRITICAL)`);
+            }
+            else if (patternScore >= 3) {
+                score += 30;
+                detectionReasons.push(`${patternScore}/6 automation patterns detected (HIGH)`);
+            }
+            else if (patternScore >= 2) {
+                score += 20;
+                detectionReasons.push(`${patternScore}/6 automation patterns detected (MEDIUM)`);
+            }
+
+            const isMobile = navigator.userAgent.includes('Mobile') || navigator.userAgent.includes('Android');
+
+            if (fp.redFlags.missingPlugins && !isMobile) {
+                score += 20;
+                detectionReasons.push('No browser plugins (desktop)');
+            }
+            if (fp.redFlags.suspiciousUserAgent) {
+                score += 10;
+                detectionReasons.push('Suspicious user agent detected');
+            }
+            if (fp.browser.notificationPermission === 'default' && fp.plugins.count === 0 && !isMobile) {
+                score += 18;
+                detectionReasons.push('Default notification permission + no plugins');
+            }
+            if (fp.plugins.pluginArray === 'empty' || fp.plugins.pluginArray === 'fake_proto') {
+                score += 10;
+                detectionReasons.push('Plugin array anomaly detected');
+            }
+
+            const timing = fp.timing.nativeFunctionTiming;
+            if (timing > 15) {
+                score += 20;
+                detectionReasons.push(`Very slow execution: ${timing.toFixed(2)}ms (>15ms threshold)`);
+            } else if (timing > 10) {
+                score += 18;
+                detectionReasons.push(`Slow execution: ${timing.toFixed(2)}ms (>10ms threshold)`);
+            } else if (timing > 5) {
+                score += 10;
+                detectionReasons.push(`Execution overhead: ${timing.toFixed(2)}ms (>5ms threshold)`);
+            }
+
+            if (fp.redFlags.suspiciousLanguages) {
+                score += 5;
+                detectionReasons.push('Empty/missing language settings');
+            }
+            if (fp.redFlags.zeroOuterDimensions) {
+                score += 5;
+                detectionReasons.push('Zero outer window dimensions');
+            }
+            if (fp.redFlags.missingChrome) {
+                score += 5;
+                detectionReasons.push('Chrome user-agent but no window.chrome');
+            }
+            if (fp.plugins.count === 0 && fp.plugins.mimeTypesCount === 0 && !isMobile) {
+                score += 5;
+                detectionReasons.push('Zero plugins AND zero mimeTypes');
+            }
+
+            if (fp.canvas.error) {
+                score += 5;
+                detectionReasons.push('Canvas fingerprinting failed');
+            }
+            if (fp.webgl.error) {
+                score += 5;
+                detectionReasons.push('WebGL fingerprinting failed');
+            }
+
+            const detectedFrameworks = Object.entries(fp.frameworks).filter(([k, v]) => v).map(([k, v]) => k);
+            if (detectedFrameworks.length > 0) {
+                score += 20;
+                detectionReasons.push(`Testing frameworks detected: ${detectedFrameworks.join(', ')}`);
+            }
+
+            if (fp.selenium.webdriverOverridden && !fp.selenium.hasWebdriver) {
+                score += 40;
+                detectionReasons.push('Attempted to hide webdriver (override detected)');
+            }
+
+            if (navigator.userAgent.includes('Chrome') &&
+                fp.browser.chromeMissingApp &&
+                !window.chrome?.loadTimes) {
+                score += 20;
+                detectionReasons.push('Chrome UA but missing critical Chrome features');
+            }
+
+            console.log('🔍 Detection Reasons:', detectionReasons);
+
+            const finalScore = Math.min(score, 100);
+
+            if (finalScore >= 70) {
+                console.warn('🚫 BOT DETECTED - Score:', finalScore);
+                console.warn('🚫 Reasons:', detectionReasons);
+            } else if (finalScore >= 40) {
+                console.log('⚠️ SUSPICIOUS - Score:', finalScore);
+                console.log('⚠️ Reasons:', detectionReasons);
+            }
+
+            return finalScore;
+        }
+
+        window.generateUltraEnhancedBotFingerprint = generateUltraEnhancedBotFingerprint;
+        window.calculateUltraEnhancedBotScore = calculateUltraEnhancedBotScore;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            fetch('/get-media-tokens', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to get tokens');
+                return res.json();
+            })
+            .then(data => {
+                const captchaImg = document.getElementById('captcha-img');
+                captchaImg.src = `/m/${data.captcha_token}`;
+                captchaImg.onload = () => {
+                    document.getElementById('img-loading').style.display = 'none';
+                    captchaImg.style.display = 'block';
+                };
+
+                const videoSource = document.getElementById('video-source');
+                const video = document.getElementById('captcha-video');
+                videoSource.src = `/m/${data.video_token}`;
+                video.load();
+                video.onloadeddata = () => {
+                    document.getElementById('video-loading').style.display = 'none';
+                    video.style.display = 'block';
+                };
+            })
+            .catch(err => {
+                console.error('Failed to load media:', err);
+                document.getElementById('img-loading').textContent = 'Failed to load. Please refresh.';
+                document.getElementById('video-loading').textContent = 'Failed to load. Please refresh.';
+            });
+        });
+
+        document.getElementById('replay-btn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/refresh-media-token', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const videoSource = document.getElementById('video-source');
+                    videoSource.src = `/m/${data.video_token}`;
+                    video.load();
+                    video.currentTime = 0;
+                    video.play();
+                }
+            } catch (err) {
+                console.error('Failed to refresh video:', err);
+                video.currentTime = 0;
+                video.play();
+            }
+        });
+
+        const behavioralData = {
+            mouseMoves: [],
+            clicks: [],
+            keystrokes: [],
+            scrolls: [],
+            focusEvents: [],
+            videoEvents: [],
+            timings: {
+                pageLoadTime: Date.now(),
+                firstInteraction: null,
+                videoWatchTime: 0,
+                totalTime: 0
+            },
+            sessionId: generateSessionId()
+        };
+
+        let firstInteraction = true;
+        let videoStartTime = null;
+
+        function generateSessionId() {
+            return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (firstInteraction) {
+                behavioralData.timings.firstInteraction = Date.now();
+                firstInteraction = false;
+            }
+
+            behavioralData.mouseMoves.push({
+                x: e.clientX,
+                y: e.clientY,
+                t: Date.now()
+            });
+
+            if (behavioralData.mouseMoves.length > 3000) {
+                behavioralData.mouseMoves.shift();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            behavioralData.clicks.push({
+                x: e.clientX,
+                y: e.clientY,
+                t: Date.now(),
+                target: e.target.tagName,
+                targetId: e.target.id || null
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            behavioralData.keystrokes.push({
+                key: e.key.length === 1 ? 'char' : e.key,
+                t: Date.now()
+            });
+        });
+
+        document.addEventListener('scroll', (e) => {
+            behavioralData.scrolls.push({
+                x: window.scrollX,
+                y: window.scrollY,
+                t: Date.now()
+            });
+        });
+
+        window.addEventListener('blur', () => {
+            behavioralData.focusEvents.push({
+                type: 'blur',
+                t: Date.now()
+            });
+        });
+
+        window.addEventListener('focus', () => {
+            behavioralData.focusEvents.push({
+                type: 'focus',
+                t: Date.now()
+            });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            behavioralData.focusEvents.push({
+                type: document.hidden ? 'hidden' : 'visible',
+                t: Date.now()
+            });
+        });
+
+        const video = document.getElementById('captcha-video');
+
+        ['play', 'pause', 'ended', 'seeked'].forEach(eventType => {
+            video.addEventListener(eventType, () => {
+                behavioralData.videoEvents.push({
+                    type: eventType,
+                    currentTime: video.currentTime,
+                    t: Date.now()
+                });
+
+                if (eventType === 'play') {
+                    videoStartTime = Date.now();
+                } else if (eventType === 'pause' || eventType === 'ended') {
+                    if (videoStartTime) {
+                        behavioralData.timings.videoWatchTime += (Date.now() - videoStartTime);
+                        videoStartTime = null;
+                    }
+                }
+            });
+        });
+
+        document.getElementById('replay-btn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/refresh-media-token', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+    </script>
+</body>
+</html>
