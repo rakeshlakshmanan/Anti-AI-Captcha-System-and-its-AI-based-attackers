@@ -22,8 +22,8 @@ import math
 # -----------------------------
 # API Configuration
 # -----------------------------
-MISTRAL_API_KEY = "5vUC30Yus4tE8Rw7zgXR5bPBL0OAQxQa"
-GOOGLE_API_KEY = "AIzaSyAOrJ8t9gEauNotpMNvgiLn-8PVoXzguI0"
+MISTRAL_API_KEY = "API_KEY"
+GOOGLE_API_KEY = "API_KEY"
 
 # Initialize clients
 mistral_client = Mistral(api_key=MISTRAL_API_KEY) if MISTRAL_API_KEY else None
